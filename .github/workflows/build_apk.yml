@@ -12,7 +12,22 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Extract project zip
-        run: unzip -o alkafi_flutter_project.zip
+        run: |
+          if [ -f "alkafi_flutter_v3.zip" ]; then
+            unzip -o alkafi_flutter_v3.zip
+          elif [ -f "alkafi_flutter_v2.zip" ]; then
+            unzip -o alkafi_flutter_v2.zip
+          elif [ -f "alkafi_flutter_project.zip" ]; then
+            unzip -o alkafi_flutter_project.zip
+          fi
+
+      - name: Download Arabic Fonts (Cairo & Amiri)
+        run: |
+          mkdir -p assets/fonts
+          curl -sSL -o assets/fonts/Cairo-Regular.ttf "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf" || true
+          curl -sSL -o assets/fonts/Cairo-Bold.ttf "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf" || true
+          curl -sSL -o assets/fonts/Amiri-Regular.ttf "https://github.com/google/fonts/raw/main/ofl/amiri/Amiri-Regular.ttf" || true
+          curl -sSL -o assets/fonts/Amiri-Bold.ttf "https://github.com/google/fonts/raw/main/ofl/amiri/Amiri-Bold.ttf" || true
 
       - uses: actions/setup-java@v4
         with:
@@ -26,6 +41,12 @@ jobs:
 
       - name: Generate missing platform files
         run: flutter create --platforms=android --project-name alkafi_index .
+
+      - name: Restore custom app icon
+        run: |
+          if [ -d "app_icons" ]; then
+            cp -rf app_icons/* android/app/src/main/res/
+          fi
 
       - name: Fix Kotlin version conflict
         run: |
@@ -46,5 +67,5 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: alkafi-index-apk
+          name: fahras-ahl-albayt-apk
           path: build/app/outputs/flutter-apk/app-release.apk
