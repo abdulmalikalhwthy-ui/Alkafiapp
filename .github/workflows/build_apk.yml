@@ -27,6 +27,16 @@ jobs:
       - name: Generate missing platform files
         run: flutter create --platforms=android --project-name alkafi_index .
 
+      - name: Fix Kotlin version conflict
+        run: |
+          sed -i 's/1\.7\.10/1.9.22/g' android/settings.gradle
+          cat << 'EOF' >> android/app/build.gradle
+
+          dependencies {
+              implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.9.22"))
+          }
+          EOF
+
       - name: Get dependencies
         run: flutter pub get
 
